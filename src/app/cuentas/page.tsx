@@ -1,0 +1,56 @@
+"use client";
+import { Trash2 } from "lucide-react";
+import { useState } from "react";
+import { Shell } from "@/components/Shell";
+import { btnPrimary, inputCls, run } from "@/components/ui";
+import { data, useData } from "@/lib/data";
+import { computeAccounts } from "@/lib/domain";
+import { money } from "@/lib/format";
+
+export default function CuentasPage() {
+  const s = useData();
+  const a = computeAccounts(s);
+  const [desc, setDesc] = useState("");
+  const [amount, setAmount] = useState("");
+  const tiles = [
+    { label: "Cobrado (señas + entregas)", value: a.collected, tone: "text-emerald-700" },
+    { label: "Pendiente por cobrar", value: a.pending, tone: "text-amber-700" },
+    { label: "Gastos registrados", value: a.spent, tone: "text-red-700" },
+    { label: "Balance neto", value: a.net, tone: a.net >= 0 ? "text-emerald-700" : "text-red-700" },
+  ];
+
+  return (
+    <Shell allow={["attendance"]}>
+      <h1 className="text-xl font-extrabold">Mis cuentas</h1>
+      <div className="grid grid-cols-2 gap-3">
+        {tiles.map((t) => (
+          <div key={t.label} className="rounded-2xl border bg-white p-4">
+            <p className="text-xs text-neutral-600">{t.label}</p>
+            <p className={`text-xl font-extrabold ${t.tone}`}>{money(t.value)}</p>
+          </div>
+        ))}
+      </div>
+
+      <form className="flex gap-2" onSubmit={async (e) => {
+        e.preventDefault();
+        const ok = await run(() => data.expenses.add({ description: desc, amount: Number(amount.replace(/\D/g, "")) }).then(() => true), "Gasto registrado");
+        if (ok) { setDesc(""); setAmount(""); }
+      }}>
+        <input className={inputCls} placeholder="Gasto (ej. gas)" value={desc} maxLength={120} onChange={(e) => setDesc(e.target.value)} aria-label="Descripción del gasto" />
+        <input className={`${inputCls} max-w-32`} placeholder="Monto" inputMode="numeric" value={amount} onChange={(e) => setAmount(e.target.value)} aria-label="Monto" />
+        <button className={btnPrimary}>Anotar</button>
+      </form>
+
+      <ul className="space-y-1">
+        {[...s.expenses].reverse().map((e) => (
+          <li key={e.id} className="flex items-center justify-between rounded-xl border bg-white px-3 py-2 text-sm">
+            <span>{e.expense_date} · {e.description}</span>
+            <span className="flex items-center gap-2 font-semibold">{money(e.amount)}
+              <button aria-label="Quitar gasto" className="text-neutral-500" onClick={() => run(() => data.expenses.remove(e.id))}><Trash2 size={16} /></button>
+            </span>
+          </li>
+        ))}
+      </ul>
+    </Shell>
+  );
+}
