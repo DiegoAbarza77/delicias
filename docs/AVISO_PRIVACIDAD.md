@@ -150,10 +150,11 @@ personal (necesaria para el funcionamiento, no para clientes).
 
 ### D. Para que esto se cumpla en la práctica (pendiente en la aplicación)
 
-- [ ] **Borrado por plazo:** hoy la app no elimina datos antiguos automáticamente. Hay que crear un proceso (o hacerlo
-      a mano cada cierto tiempo) que borre o anonimice según la sección 6.
-- [ ] **Atender derechos:** una vía simple para buscar a un cliente, exportar sus datos y borrarlos. Hoy se puede
-      eliminar un pedido desde Atención, pero no hay "borrar todos los datos de esta persona".
-- [ ] **Publicar el aviso** en una página accesible (por ejemplo `/privacidad`) y enlazarlo desde el mensaje de
-      confirmación y la portada.
+- [ ] **Borrado por plazo:** la app no elimina datos antiguos sola. La pantalla **Clientes** avisa qué personas ya
+      superaron el plazo de conservación para que las elimines a mano. Pendiente decidir si se automatiza.
+- [x] **Atender derechos:** pantalla **Clientes** (Atención): buscar, exportar una copia en JSON y eliminar los datos
+      de una persona (se anonimizan sus pedidos; se conservan fechas y montos sin identificar). No se puede si tiene
+      pedidos en curso. Los respaldos ya guardados conservan una copia hasta reemplazarse.
+- [x] **Publicar el aviso:** página `/privacidad` (se marca como borrador mientras falten datos en `src/lib/privacy.ts`),
+      enlazada desde la portada y, si defines `NEXT_PUBLIC_SITE_URL`, desde el mensaje de confirmación de WhatsApp.
 - [ ] Cifrar y proteger los respaldos que se guarden fuera del servidor.

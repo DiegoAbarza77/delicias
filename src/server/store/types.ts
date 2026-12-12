@@ -30,6 +30,10 @@ export interface Store {
   getOrder(id: string): Promise<Order | null>;
   putOrder(order: Order): Promise<void>;
   deleteOrder(id: string): Promise<void>;
+  /** Borra los mensajes internos de un pedido (derecho de supresión). */
+  deleteNotes(orderId: string): Promise<void>;
+  /** Borra la ficha del cliente con ese teléfono (si ya no tiene pedidos que la usen). En memoria no hay ficha aparte. */
+  deleteCustomer(phone: string): Promise<void>;
 
   addNote(note: OrderNote): Promise<void>;
   markNotesRead(orderId: string, reader: Role): Promise<void>;

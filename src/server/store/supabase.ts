@@ -137,6 +137,13 @@ export function createSupabaseStore(config: AppConfig): Store {
       check(await db.from("orders").delete().eq("id", id), "deleteOrder");
     },
 
+    async deleteNotes(orderId) {
+      check(await db.from("order_notes").delete().eq("order_id", orderId), "deleteNotes");
+    },
+    async deleteCustomer(phone) {
+      check(await db.from("customers").delete().eq("phone", phone), "deleteCustomer");
+    },
+
     async addNote(n) {
       check(await db.from("order_notes").insert(n), "addNote");
     },

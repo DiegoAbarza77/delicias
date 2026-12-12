@@ -29,6 +29,7 @@ Define estas **solo para el entorno Production**. Marca como **Sensitive** las q
 | `SESSION_SECRET` | cadena aleatoria ≥ 32 caracteres, **distinta** a la de tu PC | **secreta** |
 | `ATTENDANCE_PIN` | PIN de Atención, **distinto** al de desarrollo | **secreta** |
 | `CHEF_PIN` | PIN de Cocina | **secreta** |
+| `NEXT_PUBLIC_SITE_URL` | (opcional) dirección pública de la app, sin barra final. Añade el enlace al aviso de privacidad en el mensaje de confirmación | pública |
 
 - **No** definas estas variables en *Preview* ni *Development*. Así, las vistas previas de ramas no pueden tocar datos
   reales: sin variables, el Modo Negocio responde 503 (falla cerrado). Si quieres previews funcionales, usa un
@@ -63,8 +64,8 @@ Define estas **solo para el entorno Production**. Marca como **Sensitive** las q
 ## 6. Antes de publicar (lista de verificación)
 - [ ] Autorización expresa de la persona responsable para publicar.
 - [ ] Respaldo de Supabase activo y restauración probada.
-- [ ] Aviso de privacidad y política de retención de datos de clientes definidos.
+- [ ] Aviso de privacidad y política de retención de datos de clientes definidos (borrador y página `/privacidad` listos; faltan tus datos y plazos en `src/lib/privacy.ts`).
 - [ ] PIN y `SESSION_SECRET` de producción distintos a los de desarrollo, guardados en un gestor de contraseñas.
 - [ ] Variables solo en *Production*, secretas marcadas como Sensitive, Deployment Protection activa.
-- [ ] `pnpm audit`, `pnpm test`, `pnpm test:e2e` y `scripts/verify-supabase.mjs` en verde sobre el commit a publicar.
+- [x] `pnpm audit`, `pnpm test`, `pnpm test:e2e` y `scripts/verify-supabase.mjs` en verde (revisión del 12-dic-2026: 121 unitarias, 65 de navegador, 53 contra Supabase real, 0 vulnerabilidades). Repetir sobre el commit final a publicar.
 - [ ] Prueba en un celular real (cámara del chef, enlaces de WhatsApp).

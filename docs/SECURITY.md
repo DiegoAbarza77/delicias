@@ -46,14 +46,15 @@ Fuera de alcance (no se guarda): tarjetas, datos bancarios, contraseñas de pers
 - [x] RLS sin políticas; permisos solo a `service_role`; buckets privados con URL firmadas
 - [x] Dinero en enteros; cálculos en el servidor
 - [x] Falla cerrado si falta configuración; no arranca con `memory` en Vercel
-- [x] Pruebas: 101 unitarias, 54 de navegador, verificación contra Supabase real (46)
+- [x] Pruebas: 121 unitarias, 65 de navegador, 53 contra Supabase real (incluye la supresión de datos de clientes). Antes: 101 unitarias, 54 de navegador, verificación contra Supabase real (46)
 - [x] Análisis estático local: ESLint (`pnpm lint`) con reglas de Next/React/TypeScript y `eslint-plugin-security`; 0 errores, 0 avisos
 - [x] Revisión manual de secretos en el repositorio y el historial (sin llaves; `.env.local` ignorado); `pnpm audit` sin vulnerabilidades
 - [ ] Escáner automático de secretos (Gitleaks/GitHub) y CodeQL — **pendiente (necesita el repositorio en GitHub)**
 - [ ] Protección de la rama principal, alertas de dependencias y escaneo de secretos en GitHub — **pendiente (no hay repo)**
 - [x] Herramienta de respaldo y restauración (`pnpm backup`, `scripts/restore-supabase.mjs`) con verificación de integridad y pruebas automáticas
 - [ ] Restauración probada **en un proyecto de Supabase de prueba** y respaldos programados/cifrados — **pendiente (depende de ti)**
-- [ ] Aviso de privacidad y retención de datos — **borrador en `docs/AVISO_PRIVACIDAD.md`; faltan tus datos, los plazos y la revisión legal**
+- [x] Página pública `/privacidad` y herramienta **Clientes** (exportar copia de los datos y anonimizar a una persona), verificadas contra Supabase real
+- [ ] Completar los datos del responsable y los plazos en `src/lib/privacy.ts` y revisión legal del aviso — **pendiente (depende de ti)**
 - [ ] Prueba en celular físico (cámara, WhatsApp) — **pendiente**
 
 ## 4. Riesgos residuales (no resueltos)

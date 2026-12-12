@@ -38,6 +38,11 @@ export interface CatalogService {
   setActive(id: string, active: boolean): Promise<void>;
 }
 
+export interface CustomersService {
+  /** Anonimiza todos los pedidos de una persona (nombre, teléfono, dirección, textos y fotos). Conserva fechas y montos. */
+  erase(phone: string): Promise<void>;
+}
+
 export interface ExpensesService {
   add(input: { description: string; amount: number }): Promise<void>;
   remove(id: string): Promise<void>;
@@ -52,6 +57,7 @@ export interface DataSource {
   shopping: ShoppingService;
   catalog: CatalogService;
   expenses: ExpensesService;
+  customers: CustomersService;
   reset?(): void;
 }
 

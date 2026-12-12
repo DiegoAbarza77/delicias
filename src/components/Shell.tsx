@@ -1,5 +1,5 @@
 "use client";
-import { BookOpen, Bell, CakeSlice, ChefHat, ClipboardList, LogOut, ShoppingBasket, Wallet } from "lucide-react";
+import { BookOpen, Bell, Users, CakeSlice, ChefHat, ClipboardList, LogOut, ShoppingBasket, Wallet } from "lucide-react";
 import Link from "next/link";
 import { usePathname, useRouter } from "next/navigation";
 import { useEffect, type ReactNode } from "react";
@@ -13,6 +13,7 @@ const NAV: { href: string; label: string; icon: typeof CakeSlice; roles: Role[] 
   { href: "/compras", label: "Compras", icon: ShoppingBasket, roles: ["attendance", "chef"] },
   { href: "/cuentas", label: "Cuentas", icon: Wallet, roles: ["attendance"] },
   { href: "/catalogo", label: "Catálogo", icon: BookOpen, roles: ["attendance"] },
+  { href: "/clientes", label: "Clientes", icon: Users, roles: ["attendance"] },
 ];
 
 const greeting = () => {

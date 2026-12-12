@@ -1,5 +1,6 @@
 "use client";
 import { CakeSlice, ChefHat, ClipboardList, Lock } from "lucide-react";
+import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useEffect, useState } from "react";
 import { btnPrimary, inputCls } from "@/components/ui";
@@ -91,6 +92,10 @@ export default function Home() {
           <ChefHat /> Entrar como Cocina
         </button>
       </section>
+
+      <p className="text-center text-xs text-neutral-500">
+        <Link href="/privacidad" className="underline underline-offset-2 hover:text-brand-700">Aviso de privacidad</Link>
+      </p>
     </main>
   );
 }

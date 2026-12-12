@@ -43,3 +43,9 @@ describe("mensajes de WhatsApp", () => {
     assert.match(readyMsg({ ...base, delivery_type: "pickup", delivery_fee: 0 }), /Puedes retirarlo/);
   });
 });
+
+describe("enlace al aviso de privacidad", () => {
+  it("no aparece si no hay NEXT_PUBLIC_SITE_URL", () => {
+    assert.ok(!confirmMsg(base).includes("/privacidad"));
+  });
+});

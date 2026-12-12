@@ -31,6 +31,9 @@ export function createMemoryStore(): Store {
       for (const [k, s] of shopping) if (s.related_order_id === id) shopping.set(k, { ...s, related_order_id: null });
     },
 
+    async deleteNotes(orderId) { data.notes = data.notes.filter((n) => n.order_id !== orderId); },
+    async deleteCustomer() {},
+
     async addNote(n) { data.notes.push(clone(n)); },
     async markNotesRead(orderId, reader) {
       data.notes = data.notes.map((n) => (n.order_id === orderId && n.author_role !== reader ? { ...n, is_read: true } : n));

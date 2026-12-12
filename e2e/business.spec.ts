@@ -123,7 +123,7 @@ test.describe("API protegida", () => {
 
   test("Cocina no puede ejecutar acciones de Atención directamente por la API", async ({ browser }) => {
     const chef = await login(browser, "chef");
-    for (const [a, i] of [["orders.create", { data: orderData(), image: { kind: "keep" } }], ["expenses.add", { description: "x", amount: 5 }], ["catalog.add", { name: "x", default_price: 1, default_details: null }]] as const) {
+    for (const [a, i] of [["orders.create", { data: orderData(), image: { kind: "keep" } }], ["expenses.add", { description: "x", amount: 5 }], ["catalog.add", { name: "x", default_price: 1, default_details: null }], ["customers.erase", { phone: "+56912345678" }]] as const) {
       expect((await act(chef, a, i)).status()).toBe(403);
     }
     await chef.close();

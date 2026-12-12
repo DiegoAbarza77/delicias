@@ -144,6 +144,9 @@ export const remoteSource: DataSource = {
     async update(id, input) { await act("catalog.update", { id, ...input }); },
     async setActive(id, active) { await act("catalog.setActive", { id, active }); },
   },
+  customers: {
+    async erase(phone) { await act("customers.erase", { phone }); },
+  },
   expenses: {
     async add(input) { await act("expenses.add", input); },
     async remove(id) { await act("expenses.remove", { id }); },

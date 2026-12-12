@@ -526,3 +526,75 @@ test.describe("después de guardar, el pedido se ve en Atención", () => {
     await expect(card(page, "Box de 24 cupcakes")).toBeVisible();
   });
 });
+
+test.describe("privacidad", () => {
+  test("el aviso de privacidad es público (sin PIN) y se marca como borrador mientras falten datos", async ({ page }) => {
+    await page.goto("/privacidad");
+    await expect(page.getByRole("heading", { name: "Aviso de privacidad", level: 1 })).toBeVisible();
+    await expect(page.getByText("Qué datos guardamos")).toBeVisible();
+    await expect(page.getByRole("note")).toContainText("Borrador");
+    await expect(page).toHaveURL(/\/privacidad$/);
+  });
+
+  test("la portada enlaza al aviso", async ({ page }) => {
+    await page.goto("/");
+    await page.getByRole("link", { name: "Aviso de privacidad" }).click();
+    await expect(page).toHaveURL(/\/privacidad$/);
+  });
+
+  test("Cocina no puede abrir Clientes", async ({ page }) => {
+    await enter(page, "chef");
+    await page.goto("/clientes");
+    await expect(page).toHaveURL(/\/cocina/);
+  });
+
+  test("Clientes: con pedidos en curso no se pueden eliminar los datos", async ({ page }) => {
+    await enter(page, "attendance");
+    await page.goto("/clientes");
+    await page.getByRole("button", { name: "Eliminar datos de Carlos Benítez" }).click();
+    await expect(page.getByRole("dialog")).toContainText("tiene 1 pedido en curso");
+    await page.getByRole("button", { name: "Entendido" }).click();
+    await expect(page.getByText("Carlos Benítez")).toBeVisible();
+  });
+
+  test("Clientes: exportar entrega un archivo con los datos de esa persona", async ({ page }) => {
+    await enter(page, "attendance");
+    await page.goto("/clientes");
+    const li = page.locator("li", { hasText: "María González" });
+    const [dl] = await Promise.all([page.waitForEvent("download"), li.getByRole("button", { name: /Exportar datos/ }).click()]);
+    expect(dl.suggestedFilename()).toMatch(/^datos-mar.a-gonz.lez\.json$/);
+    const body = JSON.parse(await (await import("node:fs/promises")).readFile((await dl.path())!, "utf8"));
+    expect(body.cliente.nombre).toBe("María González");
+    expect(body.pedidos).toHaveLength(1);
+    expect(JSON.stringify(body)).not.toContain("Carlos");
+  });
+
+  test("Clientes: eliminar datos de un cliente ya entregado lo anonimiza y las cuentas no cambian", async ({ page }) => {
+    await enter(page, "attendance");
+    await page.goto("/cuentas");
+    const antes = await page.getByText("Cobrado (señas + entregas)").locator("..").innerText();
+
+    await switchTo(page, "chef");
+    await card(page, "Torta de cumpleaños 2 pisos").getByRole("button", { name: /Pasar a: Listo/ }).click();
+    await switchTo(page, "attendance");
+    await card(page, "Torta de cumpleaños 2 pisos").getByRole("button", { name: /Entregado/ }).click();
+    await expect(page.getByText("Entregado y cobrado")).toBeVisible();
+    await page.goto("/cuentas");
+    const entregado = await page.getByText("Cobrado (señas + entregas)").locator("..").innerText();
+    expect(entregado).not.toBe(antes); // el saldo ya se cobró
+
+    await page.goto("/clientes");
+    await page.getByRole("button", { name: "Eliminar datos de María González" }).click();
+    await expect(page.getByRole("dialog")).toContainText("No se puede deshacer");
+    await page.getByRole("button", { name: "Eliminar datos", exact: true }).click();
+    await expect(page.getByText("Datos eliminados")).toBeVisible();
+    await expect(page.getByText("María González")).toHaveCount(0);
+
+    await page.goto("/cuentas");
+    expect(await page.getByText("Cobrado (señas + entregas)").locator("..").innerText()).toBe(entregado);
+    await page.goto("/atencion");
+    await page.getByRole("tab", { name: /Entregados/ }).click();
+    await expect(page.locator("article")).toContainText("Cliente eliminado");
+    await expect(page.locator("article")).not.toContainText("María");
+  });
+});

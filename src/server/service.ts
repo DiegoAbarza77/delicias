@@ -1,5 +1,6 @@
 import { z } from "zod";
 import { NEXT_STATUS } from "../lib/domain.ts";
+import { anonymizeOrder, erasedPhone, hasOpenOrders, samePhone } from "../lib/privacy.ts";
 import { catalogSchema, expenseSchema, noteSchema, orderDataSchema, shoppingSchema } from "../lib/schemas.ts";
 import type { DataState, Order, OrderStatus, Role } from "../lib/types.ts";
 import { AppError } from "./errors.ts";
@@ -163,6 +164,26 @@ export const actions: Record<string, Action> = {
     if (o.reference_image_url) await c.store.deleteImage("reference", o.reference_image_url);
     if (o.finished_image_url) await c.store.deleteImage("finished", o.finished_image_url);
     return {};
+  }),
+
+  // Derecho de supresión: anonimiza todos los pedidos de una persona (datos personales y fotos) y borra sus mensajes y su ficha.
+  // Los montos y fechas se conservan, sin identificar, porque las cuentas del negocio los necesitan.
+  "customers.erase": act(att, z.object({ phone: z.string().max(20).regex(/^\+?[0-9 ()-]{7,20}$/, "Teléfono inválido") }), async (c, i) => {
+    const all = (await c.store.readAll()).orders.filter((o) => samePhone(o.customer_phone, i.phone));
+    if (all.length === 0) throw new AppError(404, "Cliente no encontrado");
+    if (hasOpenOrders(all)) throw new AppError(409, "Tiene pedidos en curso: entrégalos o elimínalos antes de borrar sus datos");
+    const placeholder = erasedPhone(c.uid);
+    const stored = new Set<string>();
+    for (const { id: oid } of all) {
+      const o = await need(c.store.getOrder(oid), "Pedido no encontrado"); // aquí las fotos son referencias internas
+      stored.add(o.customer_phone);
+      await c.store.putOrder(anonymizeOrder(o, placeholder)); // primero se reasigna el pedido; solo después se borra lo demás
+      await c.store.deleteNotes(oid);
+      if (o.reference_image_url) await c.store.deleteImage("reference", o.reference_image_url);
+      if (o.finished_image_url) await c.store.deleteImage("finished", o.finished_image_url);
+    }
+    for (const phone of stored) await c.store.deleteCustomer(phone);
+    return { orders: all.length };
   }),
 
   // El autor SIEMPRE es el rol de la sesión: el cliente no puede escribir "como" el otro.

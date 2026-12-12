@@ -5,6 +5,8 @@ import { money } from "./format.ts";
 import type { Order } from "./types.ts";
 
 const FIRM = "Delicias PiliPili";
+// Si se define NEXT_PUBLIC_SITE_URL (la dirección pública de la app), la confirmación incluye el enlace al aviso de privacidad.
+const SITE = process.env.NEXT_PUBLIC_SITE_URL?.replace(/\/+$/, "");
 
 /** "sábado 14 de diciembre, 15:30 hrs" */
 export function longDateTime(iso: string): string {
@@ -54,6 +56,7 @@ export function confirmMsg(o: Order): string {
     moneyLines(o),
     ``,
     `Si algo no coincide o quieres cambiar algún detalle, avísanos por aquí y lo corregimos. ¡Muchas gracias por tu preferencia! 🧁`,
+    SITE && `🔒 Cómo cuidamos tus datos: ${SITE}/privacidad`,
   ]);
 }
 

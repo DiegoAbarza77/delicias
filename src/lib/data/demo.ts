@@ -2,6 +2,7 @@ import { catalogSchema, expenseSchema, noteSchema, orderSchema, shoppingSchema }
 import type { DataState, Order, OrderInput } from "../types";
 import type { DataSource } from "./contracts";
 import { createSeed } from "./seed";
+import { anonymizeOrder, erasedPhone, hasOpenOrders, samePhone } from "../privacy";
 import { makeUid } from "../uid";
 
 // Modo Demo: todo vive en localStorage de ESTE navegador. Nunca toca Supabase.
@@ -175,6 +176,21 @@ export const demoSource: DataSource = {
     },
     async setActive(id, active) {
       commit({ ...state, catalog: state.catalog.map((c) => (c.id === id ? { ...c, is_active: active } : c)) });
+    },
+  },
+
+  customers: {
+    async erase(phone) {
+      const mine = state.orders.filter((o) => samePhone(o.customer_phone, phone));
+      if (mine.length === 0) throw new Error("Cliente no encontrado");
+      if (hasOpenOrders(mine)) throw new Error("Tiene pedidos en curso: entrégalos o elimínalos antes de borrar sus datos");
+      const ph = erasedPhone(uid);
+      const ids = new Set(mine.map((o) => o.id));
+      commit({
+        ...state,
+        orders: state.orders.map((o) => (ids.has(o.id) ? anonymizeOrder(o, ph) : o)),
+        notes: state.notes.filter((n) => !ids.has(n.order_id)),
+      });
     },
   },
 

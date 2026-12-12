@@ -68,6 +68,8 @@ const orderData = (o = {}) => ({
   dedication_text: "", allergies_notes: "", description: `${MARK} descripción`, observations: `${MARK} observación`, total_price: 123457, deposit_paid: 50000, ...o,
 });
 const created = { orders: [] };
+const PHONE2 = "+56900000002";
+let erasedPlaceholder = null;
 
 log("Verificación de Supabase (datos ficticios marcados " + MARK + ")");
 
@@ -290,6 +292,64 @@ try {
     body: JSON.stringify({ messages: [{ topic: "pp-changes", event: "changed", payload: {}, private: false }] }),
   }).catch((e) => ({ status: "sin conexión: " + e.message }));
   log(`  INFO   el endpoint de aviso respondió: ${rt.status} (2xx = funciona; otro valor: la app se sincroniza igual cada 10 s)`);
+
+  // =====================================================================
+  section("9b. Derecho de supresión: anonimizar los datos de un cliente (customers.erase)");
+  const ids2 = [];
+  const mkOrder = async (title, photo) => {
+    const r = await dispatch(att, "orders.create", { data: orderData({ customer_phone: PHONE2, customer_name: `${MARK} supresión`, product_title: `${MARK} ${title}`, delivery_address: "Calle Falsa 123", delivery_type: "delivery", allergies_notes: "sin nueces" }), image: photo ? { kind: "set", dataUrl: JPEG } : { kind: "keep" } });
+    created.orders.push(r.id);
+    ids2.push(r.id);
+    return r.id;
+  };
+  const deliver = async (id) => {
+    for (const status of ["preparing", "decorating", "ready"]) await dispatch(chef, "orders.setStatus", { id, status });
+    await dispatch(att, "orders.markDelivered", { id });
+  };
+  let refPath = null;
+  await check("se crean y entregan dos pedidos de un cliente de prueba (uno con foto) y una nota", async () => {
+    const a = await mkOrder("supresión A", true);
+    const b = await mkOrder("supresión B", false);
+    await dispatch(chef, "notes.add", { orderId: a, message: `${MARK} nota con dato personal` });
+    await deliver(a);
+    await deliver(b);
+    refPath = (await store.getOrder(a))?.reference_image_url ?? null; // referencia interna (ruta en el bucket)
+    const dl = refPath ? await db.storage.from("order-references").download(refPath) : null;
+    return !!refPath && !!dl && !dl.error;
+  });
+  await check("con un pedido en curso, borrar los datos responde 409 y no cambia nada", async () => {
+    const c = await mkOrder("supresión en curso", false);
+    let status = 0;
+    try { await dispatch(att, "customers.erase", { phone: PHONE2 }); } catch (e) { status = e.status; }
+    const o = await store.getOrder(c);
+    await dispatch(att, "orders.remove", { id: c });
+    return status === 409 && o?.customer_name === `${MARK} supresión`;
+  });
+  await check("customers.erase anonimiza ambos pedidos y conserva los montos", async () => {
+    const r = await dispatch(att, "customers.erase", { phone: PHONE2 });
+    const orders = (await store.readAll()).orders.filter((o) => ids2.includes(o.id));
+    erasedPlaceholder = orders[0]?.customer_phone ?? null;
+    return r.orders === 2 && orders.length === 2 && erasedPlaceholder && !erasedPlaceholder.includes("900000002") &&
+      orders.every((o) => o.customer_name === "Cliente eliminado" && o.product_title === "Pedido anonimizado" && o.delivery_address === null && o.allergies_notes === null &&
+        o.description === null && o.observations === null && o.reference_image_url === null && o.total_price === 123457 && o.customer_phone === erasedPlaceholder);
+  });
+  await check("la ficha del cliente real ya no existe en la base (tabla customers)", async () => {
+    const { count } = await db.from("customers").select("*", { count: "exact", head: true }).eq("phone", PHONE2);
+    return count === 0;
+  });
+  await check("los mensajes internos de esos pedidos se borraron", async () => {
+    const { count } = await db.from("order_notes").select("*", { count: "exact", head: true }).in("order_id", ids2);
+    return count === 0;
+  });
+  // Se consulta al almacenamiento, no a una URL firmada vieja: una URL ya usada puede seguir respondiendo desde caché un rato.
+  await check("el archivo de la foto de referencia ya no existe en el almacenamiento", async () => {
+    const dl = await db.storage.from("order-references").download(refPath);
+    return !!dl.error;
+  });
+  await check("ningún rastro del cliente en una lectura completa de la base", async () => {
+    const all = JSON.stringify((await store.readAll()).orders.filter((o) => ids2.includes(o.id)));
+    return !all.includes("supresión") && !all.includes("900000002") && !all.includes("Calle Falsa") && !all.includes("nueces");
+  });
 } catch (e) {
   fail++;
   log("  ERROR INESPERADO →", e?.message ?? e);
@@ -304,6 +364,8 @@ try {
   await quiet(db.from("orders").delete().like("product_title", `${MARK}%`));
   await quiet(db.from("customers").delete().eq("phone", PHONE));
   await quiet(db.from("customers").delete().like("name", `${MARK}%`));
+  await quiet(db.from("customers").delete().eq("phone", PHONE2));
+  if (erasedPlaceholder) await quiet(db.from("customers").delete().eq("phone", erasedPlaceholder));
   await quiet(db.from("sessions").delete().gte("created_at", startedAt));
   await quiet(db.from("auth_attempts").delete().in("key", [`ip:${TEST_IP}`, "ip:198.51.100.10", "global"]));
   // Fotos que pudieron quedar sueltas (solo las creadas desde que empezó esta ejecución)
@@ -326,6 +388,7 @@ try {
   }
   const { count: sess } = await db.from("sessions").select("*", { count: "exact", head: true }).gte("created_at", startedAt);
   const { count: after } = await db.from("orders").select("*", { count: "exact", head: true });
+  if (erasedPlaceholder) left.cliente_anonimizado = (await db.from("customers").select("*", { count: "exact", head: true }).eq("phone", erasedPlaceholder)).count ?? "?";
   const clean = Object.values(left).every((n) => n === 0) && sess === 0;
   if (clean && after === before) { pass++; log("  OK     la base quedó como estaba (pedidos:", after + ")"); }
   else { fail++; log("  FALLA  quedaron restos:", JSON.stringify(left), "sesiones de prueba:", sess, "| pedidos antes/después:", before, "/", after); }
