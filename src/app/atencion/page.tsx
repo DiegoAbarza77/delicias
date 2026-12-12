@@ -56,8 +56,10 @@ function OrderCard({ o, onEdit }: { o: Order; onEdit: () => void }) {
       </div>
       <div className="text-sm text-neutral-700">
         {[o.portions, o.flavor_details].filter(Boolean).join(" · ")}
+        {o.description && <p className="mt-1 whitespace-pre-line"><span className="font-semibold">Descripción:</span> {o.description}</p>}
         {o.dedication_text && <p>✍️ “{o.dedication_text}”</p>}
         {o.allergies_notes && <p className="font-semibold text-red-700">⚠ {o.allergies_notes}</p>}
+        {o.observations && <p className="mt-1 whitespace-pre-line text-neutral-600"><span className="font-semibold">Observaciones:</span> {o.observations}</p>}
       </div>
       <div className="flex items-center justify-between rounded-xl bg-neutral-50 px-3 py-2 text-sm">
         <span>Total {money(o.total_price + o.delivery_fee)} · Seña {money(o.deposit_paid)}</span>
@@ -133,7 +135,18 @@ export default function AtencionPage() {
         ))}
       </div>
       {list.length === 0 ? <Empty>No hay pedidos en esta vista.</Empty> : list.map((o) => <OrderCard key={o.id} o={o} onEdit={() => setForm({ order: o })} />)}
-      {form && <OrderForm order={form.order} catalog={s.catalog} onClose={() => setForm(null)} />}
+      {form && (
+        <OrderForm
+          order={form.order}
+          catalog={s.catalog}
+          onClose={() => setForm(null)}
+          // Al guardar, se muestra la pestaña donde quedó el pedido (si no, parece que no se guardó)
+          onSaved={(iso) => {
+            const b = bucketOf(iso);
+            setTab(b === "today" ? "today" : b === "tomorrow" ? "tomorrow" : "week");
+          }}
+        />
+      )}
     </Shell>
   );
 }

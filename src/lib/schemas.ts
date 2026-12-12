@@ -10,6 +10,9 @@ const money = z.number().int("Usa números enteros").min(0, "No puede ser negati
 const text = (max: number) =>
   z.string().trim().max(max, `Máximo ${max} caracteres`).transform((v) => (v === "" ? null : v)).nullable();
 
+// Campos añadidos después: si el cliente no los envía (versión anterior, datos viejos) se toman como vacíos.
+const optionalText = (max: number) => text(max).optional().transform((v) => v ?? null);
+
 const orderBase = z.object({
   customer_name: z.string().trim().min(1, "Falta el nombre del cliente").max(80),
   customer_phone: z
@@ -25,6 +28,8 @@ const orderBase = z.object({
   flavor_details: text(300),
   dedication_text: text(200),
   allergies_notes: text(300),
+  description: optionalText(500),
+  observations: optionalText(500),
   reference_image_url: z.string().nullable(),
   total_price: money,
   deposit_paid: money,

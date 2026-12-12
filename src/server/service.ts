@@ -71,7 +71,7 @@ const both: Role[] = ["attendance", "chef"];
 const att: Role[] = ["attendance"];
 const chef: Role[] = ["chef"];
 
-const CONTENT_KEYS = ["customer_name", "customer_phone", "delivery_type", "delivery_address", "product_title", "portions", "flavor_details", "dedication_text", "allergies_notes"] as const;
+const CONTENT_KEYS = ["customer_name", "customer_phone", "delivery_type", "delivery_address", "product_title", "portions", "flavor_details", "dedication_text", "allergies_notes", "description", "observations"] as const;
 
 export const actions: Record<string, Action> = {
   "orders.create": act(att, orderBody, async (c, { data, image }) => {

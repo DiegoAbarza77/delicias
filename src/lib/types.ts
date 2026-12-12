@@ -17,6 +17,8 @@ export interface Order {
   flavor_details: string | null;
   dedication_text: string | null;
   allergies_notes: string | null;
+  description: string | null; // descripción general del pedido (la ven Atención y Cocina)
+  observations: string | null; // observaciones adicionales (las ven Atención y Cocina)
   reference_image_url: string | null;
   finished_image_url: string | null;
   status: OrderStatus;

@@ -11,7 +11,7 @@
 
 ## 2. Crear las tablas
 1. Abre **SQL Editor → New query**.
-2. Pega todo el contenido de `supabase/migrations/0001_init.sql` y ejecútalo. **Después**, en una consulta nueva, ejecuta también `supabase/migrations/0002_service_role_grants.sql` (da al servidor los permisos que Supabase ya no concede solo).
+2. Pega todo el contenido de `supabase/migrations/0001_init.sql` y ejecútalo. **Después**, en una consulta nueva, ejecuta también `supabase/migrations/0002_service_role_grants.sql` (da al servidor los permisos que Supabase ya no concede solo). Luego, cada migración posterior en orden (`0003_order_description_observations.sql`, …): cada vez que se añada una `000N_*.sql`, hay que ejecutarla en Supabase.
 3. Debe terminar sin errores. Si falla, no sigas: revisa el mensaje.
 
 ## 3. Obtener las llaves (Project Settings → API)

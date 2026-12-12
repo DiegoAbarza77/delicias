@@ -441,3 +441,88 @@ test.describe("CSP y cabeceras de aislamiento", () => {
     expect(raw.some((v) => v.startsWith("connect-src") && v.includes("example.org"))).toBe(true);
   });
 });
+
+test.describe("descripción y observaciones del pedido", () => {
+  test("se cargan en Atención, se ven en las dos vistas y editar la observación avisa a Cocina", async ({ page }) => {
+    await enter(page, "attendance");
+    await page.getByRole("button", { name: /Nuevo/ }).click();
+    await page.getByLabel("Producto / pedido", { exact: true }).fill("Torta Descrita");
+    await page.getByLabel("Cliente", { exact: true }).fill("Cliente Desc");
+    await page.getByLabel("WhatsApp", { exact: true }).fill("+56 9 4444 3333");
+    await page.getByLabel("Precio total").fill("20000");
+    await page.getByLabel("Descripción del pedido").fill("Torta rosada con mariposas\ny flores de azúcar");
+    await page.getByLabel("Observaciones").fill("Retira la abuela por la tarde");
+    await page.getByRole("button", { name: "Crear pedido" }).click();
+    await expect(page.getByText("Pedido creado")).toBeVisible();
+    await page.getByRole("tab", { name: /Mañana/ }).click();
+    const a = card(page, "Torta Descrita");
+    await expect(a).toContainText("Descripción: Torta rosada con mariposas");
+    await expect(a).toContainText("flores de azúcar");
+    await expect(a).toContainText("Observaciones: Retira la abuela por la tarde");
+
+    await switchTo(page, "chef");
+    const k = card(page, "Torta Descrita");
+    await expect(k).toContainText("Torta rosada con mariposas");
+    await expect(k).toContainText("Observaciones: Retira la abuela por la tarde");
+    expect(await k.innerText()).not.toMatch(/$s?d/);
+    await k.getByRole("button", { name: /Entendido|Pasar a/ }).first().isVisible();
+
+    await switchTo(page, "attendance");
+    await page.getByRole("tab", { name: /Mañana/ }).click();
+    await card(page, "Torta Descrita").getByRole("button", { name: /Editar/ }).click();
+    await page.getByLabel("Observaciones").fill("Retira el abuelo");
+    await page.getByRole("button", { name: "Guardar cambios" }).click();
+    await switchTo(page, "chef");
+    await expect(card(page, "Torta Descrita").getByText("Pedido modificado — revisar")).toBeVisible();
+    await expect(card(page, "Torta Descrita")).toContainText("Retira el abuelo");
+  });
+
+  test("los pedidos de ejemplo muestran descripción y observaciones", async ({ page }) => {
+    await enter(page, "chef");
+    await expect(card(page, "Torta de cumpleaños 2 pisos")).toContainText("borde de merengue");
+    await expect(card(page, "Cheesecake de frutos rojos")).toContainText("Observaciones: Sin gluten estricto");
+  });
+});
+
+test.describe("después de guardar, el pedido se ve en Atención", () => {
+  const crear = async (page: Page, titulo: string, fecha?: string) => {
+    await page.getByRole("button", { name: /Nuevo/ }).click();
+    await page.getByLabel("Producto / pedido", { exact: true }).fill(titulo);
+    await page.getByLabel("Cliente", { exact: true }).fill("Cliente Tab");
+    await page.getByLabel("WhatsApp", { exact: true }).fill("+56 9 2222 1111");
+    await page.getByLabel("Precio total").fill("10000");
+    if (fecha) await page.getByLabel("Fecha y hora de entrega").fill(fecha);
+    await page.getByRole("button", { name: "Crear pedido" }).click();
+    await expect(page.getByText("Pedido creado").last()).toBeVisible();
+  };
+  const pad = (n: number) => String(n).padStart(2, "0");
+  const enDias = (d: number) => { const t = new Date(); t.setDate(t.getDate() + d); return `${t.getFullYear()}-${pad(t.getMonth() + 1)}-${pad(t.getDate())}T15:00`; };
+
+  test("con la fecha propuesta (mañana) el pedido aparece al instante, sin cambiar de pestaña a mano", async ({ page }) => {
+    await enter(page, "attendance");
+    await expect(page.getByRole("tab", { name: /Hoy/ })).toHaveAttribute("aria-selected", "true");
+    await crear(page, "Torta Se Ve Ya");
+    await expect(page.getByRole("tab", { name: /Mañana/ })).toHaveAttribute("aria-selected", "true");
+    await expect(card(page, "Torta Se Ve Ya")).toBeVisible();
+  });
+
+  test("un pedido para hoy se queda en Hoy y uno para la semana va a Semana", async ({ page }) => {
+    await enter(page, "attendance");
+    await page.getByRole("tab", { name: /Semana/ }).click();
+    await crear(page, "Torta Para Hoy", enDias(0));
+    await expect(page.getByRole("tab", { name: /Hoy/ })).toHaveAttribute("aria-selected", "true");
+    await expect(card(page, "Torta Para Hoy")).toBeVisible();
+    await crear(page, "Torta Para Semana", enDias(5));
+    await expect(page.getByRole("tab", { name: /Semana/ })).toHaveAttribute("aria-selected", "true");
+    await expect(card(page, "Torta Para Semana")).toBeVisible();
+  });
+
+  test("al editar y cambiar la fecha, se muestra la pestaña nueva", async ({ page }) => {
+    await enter(page, "attendance");
+    await card(page, "Box de 24 cupcakes").getByRole("button", { name: /Editar/ }).click();
+    await page.getByLabel("Fecha y hora de entrega").fill(enDias(4));
+    await page.getByRole("button", { name: "Guardar cambios" }).click();
+    await expect(page.getByRole("tab", { name: /Semana/ })).toHaveAttribute("aria-selected", "true");
+    await expect(card(page, "Box de 24 cupcakes")).toBeVisible();
+  });
+});

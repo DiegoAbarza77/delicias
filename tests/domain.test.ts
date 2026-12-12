@@ -7,7 +7,7 @@ function order(p: Partial<Order> = {}): Order {
   return {
     id: "o", customer_name: "Ana", customer_phone: "+56912345678", delivery_at: "2026-12-11T15:00:00",
     delivery_type: "pickup", delivery_address: null, delivery_fee: 0, product_title: "Torta", portions: null,
-    flavor_details: null, dedication_text: null, allergies_notes: null, reference_image_url: null,
+    flavor_details: null, dedication_text: null, allergies_notes: null, description: null, observations: null, reference_image_url: null,
     finished_image_url: null, status: "new", total_price: 30000, deposit_paid: 10000,
     balance_paid_at_delivery: false, modified_since_chef_seen: false, created_at: "", updated_at: "", ...p,
   };

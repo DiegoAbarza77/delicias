@@ -40,8 +40,10 @@ function KitchenCard({ o }: { o: Order }) {
         {o.portions && <div><dt className="inline font-semibold">Tamaño: </dt><dd className="inline">{o.portions}</dd></div>}
         {o.flavor_details && <div><dt className="inline font-semibold">Sabor: </dt><dd className="inline">{o.flavor_details}</dd></div>}
         {o.dedication_text && <div><dt className="inline font-semibold">Texto: </dt><dd className="inline">“{o.dedication_text}”</dd></div>}
+        {o.description && <div><dt className="font-semibold">Descripción:</dt><dd className="whitespace-pre-line">{o.description}</dd></div>}
       </dl>
       {o.allergies_notes && <p className="rounded-xl bg-red-100 px-3 py-2 font-bold text-red-800">⚠ ALERGIAS / NOTAS: {o.allergies_notes}</p>}
+      {o.observations && <p className="whitespace-pre-line rounded-xl bg-amber-50 px-3 py-2 text-base"><span className="font-semibold">Observaciones: </span>{o.observations}</p>}
 
       <div className="flex flex-wrap items-center gap-2">
         {next && (

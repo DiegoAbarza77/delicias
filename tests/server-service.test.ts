@@ -15,7 +15,7 @@ function world() {
 }
 const orderData = (o: object = {}) => ({
   customer_name: "Ana Pérez", customer_phone: "+56 9 1234 5678", delivery_at: "2026-12-12T15:00:00.000Z", delivery_type: "pickup",
-  delivery_address: "", delivery_fee: 0, product_title: "Torta", portions: "", flavor_details: "", dedication_text: "", allergies_notes: "",
+  delivery_address: "", delivery_fee: 0, product_title: "Torta", portions: "", flavor_details: "", dedication_text: "", allergies_notes: "", description: "", observations: "",
   total_price: 123457, deposit_paid: 50000, ...o,
 });
 const keep = { kind: "keep" } as const;
@@ -95,6 +95,26 @@ describe("pedidos", () => {
     assert.equal((await w.store.getOrder(id))!.modified_since_chef_seen, false, "segundos de diferencia no cuentan (el formulario trabaja al minuto)");
     await dispatch(w.att, "orders.update", { id, data: orderData({ dedication_text: "Feliz cumple", delivery_at: "2026-12-13T10:00:00.000Z" }), image: keep });
     assert.equal((await w.store.getOrder(id))!.modified_since_chef_seen, true, "cambiar la hora de verdad sí cuenta");
+  });
+  it("descripción y observaciones se guardan, las ve Cocina y cambiarlas la avisa", async () => {
+    const w = world();
+    const id = await newOrder(w, { description: "Torta rosada con mariposas", observations: "Retira la abuela" });
+    const o = (await w.store.getOrder(id))!;
+    assert.deepEqual([o.description, o.observations], ["Torta rosada con mariposas", "Retira la abuela"]);
+    const seen = redactFor("chef", await w.store.readAll()).orders[0];
+    assert.deepEqual([seen.description, seen.observations], ["Torta rosada con mariposas", "Retira la abuela"]);
+    const same = { description: "Torta rosada con mariposas", observations: "Retira la abuela" };
+    await dispatch(w.att, "orders.update", { id, data: orderData({ ...same, observations: "Retira el abuelo" }), image: keep });
+    assert.equal((await w.store.getOrder(id))!.modified_since_chef_seen, true, "cambiar observaciones avisa a Cocina");
+    await dispatch(w.chef, "orders.acknowledgeModified", { id });
+    await dispatch(w.att, "orders.update", { id, data: orderData({ ...same, observations: "Retira el abuelo", description: "Torta azul" }), image: keep });
+    assert.equal((await w.store.getOrder(id))!.modified_since_chef_seen, true, "cambiar la descripción avisa a Cocina");
+  });
+  it("cambiados solo los precios, no se avisa aunque haya descripción", async () => {
+    const w = world();
+    const id = await newOrder(w, { description: "algo", observations: "otro" });
+    await dispatch(w.att, "orders.update", { id, data: orderData({ description: "algo", observations: "otro", total_price: 200000 }), image: keep });
+    assert.equal((await w.store.getOrder(id))!.modified_since_chef_seen, false);
   });
   it("cambios de estado: solo un paso por vez y nunca a Entregado desde Cocina", async () => {
     const w = world();

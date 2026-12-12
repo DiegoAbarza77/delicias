@@ -65,7 +65,7 @@ const JPEG = "data:image/jpeg;base64,/9j/4AAQSkZJRgABAQEASABIAAD/2wBDAP/////////
 const orderData = (o = {}) => ({
   customer_name: `${MARK} cliente`, customer_phone: PHONE, delivery_at: new Date(Date.now() + 86_400_000).toISOString(),
   delivery_type: "pickup", delivery_address: "", delivery_fee: 0, product_title: `${MARK} torta`, portions: "10", flavor_details: "",
-  dedication_text: "", allergies_notes: "", total_price: 123457, deposit_paid: 50000, ...o,
+  dedication_text: "", allergies_notes: "", description: `${MARK} descripción`, observations: `${MARK} observación`, total_price: 123457, deposit_paid: 50000, ...o,
 });
 const created = { orders: [] };
 
@@ -116,7 +116,7 @@ try {
   const find = async (s = store, id = id1) => (await s.readAll()).orders.find((o) => o.id === id);
   await check("el pedido se lee con nombre y teléfono del cliente (tabla customers)", async () => {
     const o = await find();
-    return o && o.customer_name === `${MARK} cliente` && o.customer_phone === PHONE && o.status === "new" && o.total_price === 123457;
+    return o && o.customer_name === `${MARK} cliente` && o.customer_phone === PHONE && o.status === "new" && o.total_price === 123457 && o.description === `${MARK} descripción` && o.observations === `${MARK} observación`;
   });
   await check("la foto de referencia llega como URL firmada y se puede descargar (JPEG)", async () => {
     const o = await find();

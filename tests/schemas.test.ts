@@ -5,7 +5,7 @@ import { catalogSchema, expenseSchema, firstError, noteSchema, orderSchema, shop
 const valid = {
   customer_name: "  María  ", customer_phone: "+56 9 1234 5678", delivery_at: "2026-12-12T15:00:00.000Z",
   delivery_type: "pickup", delivery_address: "", delivery_fee: 0, product_title: "Torta", portions: "",
-  flavor_details: "Vainilla", dedication_text: "", allergies_notes: "", reference_image_url: null,
+  flavor_details: "Vainilla", dedication_text: "", allergies_notes: "", description: "", observations: "", reference_image_url: null,
   total_price: 30000, deposit_paid: 10000,
 };
 const bad = (o: object, msg?: RegExp) => {
@@ -46,6 +46,14 @@ describe("orderSchema", () => {
     bad({ dedication_text: "x".repeat(201) });
     bad({ customer_name: "x".repeat(81) });
   });
+  it("descripción y observaciones: opcionales, se recortan, vacío pasa a null, máximo 500", () => {
+    const r = orderSchema.parse({ ...valid, description: "  Torta rosada  ", observations: "   " });
+    assert.equal(r.description, "Torta rosada");
+    assert.equal(r.observations, null);
+    assert.equal(orderSchema.parse({ ...valid, description: "x".repeat(500) }).description?.length, 500);
+    bad({ description: "x".repeat(501) });
+    bad({ observations: "x".repeat(501) });
+  });
   it("el texto con HTML/SQL se guarda como texto (se escapa al mostrar, nunca se interpreta)", () => {
     const r = orderSchema.parse({ ...valid, dedication_text: `<img src=x onerror=alert(1)>'; DROP TABLE orders;--` });
     assert.equal(r.dedication_text, `<img src=x onerror=alert(1)>'; DROP TABLE orders;--`);
@@ -80,5 +88,14 @@ describe("otros esquemas", () => {
     assert.equal(r.success, false);
     if (!r.success) assert.equal(typeof firstError(r.error), "string");
     assert.equal(firstError("cualquier cosa"), "Ocurrió un error");
+  });
+});
+
+describe("compatibilidad con clientes anteriores", () => {
+  it("un pedido sin descripción ni observaciones (versión anterior) sigue siendo válido y queda con null", () => {
+    const { description: _d, observations: _o, ...sinCampos } = valid;
+    const r = orderSchema.parse(sinCampos);
+    assert.equal(r.description, null);
+    assert.equal(r.observations, null);
   });
 });

@@ -48,7 +48,7 @@ const patchOrder = (id: string, fn: (o: Order) => Order): Order[] =>
 
 const contentKeys: (keyof OrderInput)[] = [
   "customer_name", "customer_phone", "delivery_at", "delivery_type", "delivery_address", "product_title",
-  "portions", "flavor_details", "dedication_text", "allergies_notes", "reference_image_url",
+  "portions", "flavor_details", "dedication_text", "allergies_notes", "description", "observations", "reference_image_url",
 ];
 
 export const demoSource: DataSource = {

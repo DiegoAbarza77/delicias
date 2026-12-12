@@ -17,7 +17,7 @@ function defaultDate() {
   return toLocalInput(d.toISOString());
 }
 
-export function OrderForm({ order, catalog, onClose }: { order?: Order; catalog: CatalogProduct[]; onClose: () => void }) {
+export function OrderForm({ order, catalog, onClose, onSaved }: { order?: Order; catalog: CatalogProduct[]; onClose: () => void; onSaved?: (deliveryAt: string) => void }) {
   const [f, setF] = useState({
     customer_name: order?.customer_name ?? "",
     customer_phone: order?.customer_phone ?? "",
@@ -30,6 +30,8 @@ export function OrderForm({ order, catalog, onClose }: { order?: Order; catalog:
     flavor_details: order?.flavor_details ?? "",
     dedication_text: order?.dedication_text ?? "",
     allergies_notes: order?.allergies_notes ?? "",
+    description: order?.description ?? "",
+    observations: order?.observations ?? "",
     reference_image_url: order?.reference_image_url ?? (null as string | null),
     total_price: String(order?.total_price ?? ""),
     deposit_paid: String(order?.deposit_paid ?? 0),
@@ -62,7 +64,10 @@ export function OrderForm({ order, catalog, onClose }: { order?: Order; catalog:
       return true;
     }, order ? "Pedido actualizado" : "Pedido creado");
     setBusy(false);
-    if (ok) onClose();
+    if (ok) {
+      onSaved?.(input.delivery_at);
+      onClose();
+    }
   }
 
   const active = catalog.filter((c) => c.is_active);
@@ -102,8 +107,14 @@ export function OrderForm({ order, catalog, onClose }: { order?: Order; catalog:
           <Field label="Porciones / tamaño"><input className={inputCls} maxLength={60} value={f.portions} onChange={(e) => set("portions", e.target.value)} /></Field>
           <Field label="Sabor / relleno"><input className={inputCls} maxLength={300} value={f.flavor_details} onChange={(e) => set("flavor_details", e.target.value)} /></Field>
         </div>
+        <Field label="Descripción del pedido">
+          <textarea className={inputCls} rows={3} maxLength={500} value={f.description} onChange={(e) => set("description", e.target.value)} placeholder="Cómo debe ser el pedido: diseño, colores, decoración…" />
+        </Field>
         <Field label="Dedicatoria / texto en la torta"><input className={inputCls} maxLength={200} value={f.dedication_text} onChange={(e) => set("dedication_text", e.target.value)} /></Field>
         <Field label="Alergias / notas"><input className={inputCls} maxLength={300} value={f.allergies_notes} onChange={(e) => set("allergies_notes", e.target.value)} /></Field>
+        <Field label="Observaciones">
+          <textarea className={inputCls} rows={2} maxLength={500} value={f.observations} onChange={(e) => set("observations", e.target.value)} placeholder="Cualquier otro detalle a tener en cuenta" />
+        </Field>
 
         <div>
           <span className="mb-1 block text-sm font-medium text-neutral-700">Foto de referencia</span>
