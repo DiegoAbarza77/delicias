@@ -11,6 +11,9 @@ const securityHeaders = [
 ];
 
 const nextConfig: NextConfig = {
+  // Solo en desarrollo (`pnpm dev`): deja abrir la app desde el celular por la IP del PC en la red local.
+  // En producción esta opción no se usa.
+  allowedDevOrigins: ["192.168.*.*", "10.*.*.*", "172.*.*.*"],
   poweredByHeader: false,
   reactStrictMode: true,
   async headers() {
