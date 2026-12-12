@@ -4,10 +4,11 @@ import { useState } from "react";
 import { OrderForm } from "@/components/OrderForm";
 import { OrderNotes } from "@/components/OrderNotes";
 import { Shell } from "@/components/Shell";
-import { Empty, ImageThumb, Modal, btnGhost, btnPrimary, run } from "@/components/ui";
+import { Empty, ImageThumb, Modal, StatusBadge, StatusProgress, btnGhost, btnPrimary, run } from "@/components/ui";
 import { data, useData } from "@/lib/data";
-import { STATUS_LABEL, balanceOf, bucketOf, byDelivery, type Bucket } from "@/lib/domain";
+import { balanceOf, bucketOf, byDelivery, type Bucket } from "@/lib/domain";
 import { fmtDateTime, money, waLink } from "@/lib/format";
+import { confirmMsg, readyMsg } from "@/lib/messages";
 import type { Order } from "@/lib/types";
 
 type Tab = "today" | "tomorrow" | "week" | "done";
@@ -18,13 +19,6 @@ const TABS: { id: Tab; label: string }[] = [
   { id: "done", label: "Entregados" },
 ];
 
-function confirmMsg(o: Order) {
-  return `Hola ${o.customer_name}! Confirmamos tu pedido: ${o.product_title}${o.portions ? ` (${o.portions})` : ""}.\nEntrega: ${fmtDateTime(o.delivery_at)} (${o.delivery_type === "delivery" ? "delivery" : "retiro"}).\nSeña recibida: ${money(o.deposit_paid)}. Saldo a pagar: ${money(balanceOf(o))}.\nGracias! 🎂`;
-}
-function readyMsg(o: Order) {
-  return `Hola ${o.customer_name}! Tu pedido (${o.product_title}) ya está listo 🎉\nSaldo a pagar al ${o.delivery_type === "delivery" ? "recibirlo" : "retirar"}: ${money(balanceOf(o))}.`;
-}
-
 function OrderCard({ o, onEdit }: { o: Order; onEdit: () => void }) {
   const { notes } = useData();
   const [confirmDel, setConfirmDel] = useState(false);
@@ -34,7 +28,8 @@ function OrderCard({ o, onEdit }: { o: Order; onEdit: () => void }) {
   const readyLink = wa(readyMsg(o));
 
   return (
-    <article className="space-y-3 rounded-2xl border bg-white p-4 shadow-sm">
+    <article className={`animate-rise space-y-3 rounded-2xl border border-l-4 bg-white p-4 shadow-sm transition-shadow hover:shadow-md ${o.status === "ready" ? "border-l-emerald-500" : o.status === "delivered" ? "border-l-neutral-300" : "border-l-pink-400"}`}>
+      <StatusProgress status={o.status} />
       {unread > 0 && (
         <div className="flex items-center gap-2 rounded-xl bg-amber-100 px-3 py-2 text-sm font-semibold text-amber-900">
           <AlertTriangle size={16} /> Cocina tiene {unread} duda{unread > 1 ? "s" : ""} sin leer
@@ -45,7 +40,7 @@ function OrderCard({ o, onEdit }: { o: Order; onEdit: () => void }) {
         <div className="min-w-0 flex-1">
           <div className="flex items-start justify-between gap-2">
             <h3 className="font-bold leading-tight">{o.product_title}</h3>
-            <span className={`shrink-0 rounded-full px-2 py-0.5 text-xs font-semibold ${o.status === "ready" ? "bg-emerald-100 text-emerald-800" : o.status === "delivered" ? "bg-neutral-200 text-neutral-700" : "bg-pink-100 text-pink-800"}`}>{STATUS_LABEL[o.status]}</span>
+            <StatusBadge status={o.status} />
           </div>
           <p className="text-sm text-neutral-700">{o.customer_name} · {o.customer_phone}</p>
           <p className="flex items-center gap-1 text-sm text-neutral-700">
@@ -61,7 +56,7 @@ function OrderCard({ o, onEdit }: { o: Order; onEdit: () => void }) {
         {o.allergies_notes && <p className="font-semibold text-red-700">⚠ {o.allergies_notes}</p>}
         {o.observations && <p className="mt-1 whitespace-pre-line text-neutral-600"><span className="font-semibold">Observaciones:</span> {o.observations}</p>}
       </div>
-      <div className="flex items-center justify-between rounded-xl bg-neutral-50 px-3 py-2 text-sm">
+      <div className="flex items-center justify-between rounded-xl bg-gradient-to-r from-neutral-50 to-pink-50 px-3 py-2 text-sm">
         <span>Total {money(o.total_price + o.delivery_fee)} · Seña {money(o.deposit_paid)}</span>
         <strong className={balanceOf(o) > 0 ? "text-pink-700" : "text-emerald-700"}>Saldo {money(balanceOf(o))}</strong>
       </div>
@@ -93,7 +88,7 @@ function OrderCard({ o, onEdit }: { o: Order; onEdit: () => void }) {
           <p className="mb-4 text-sm">Se borrará “{o.product_title}” de {o.customer_name} junto con sus notas. No se puede deshacer.</p>
           <div className="flex gap-2">
             <button className={`${btnGhost} flex-1`} onClick={() => setConfirmDel(false)}>Cancelar</button>
-            <button className="flex-1 rounded-xl bg-red-600 px-4 py-2.5 font-semibold text-white" onClick={() => run(() => data.orders.remove(o.id), "Pedido eliminado")}>Eliminar</button>
+            <button className="flex-1 rounded-xl bg-red-600 px-4 py-2.5 font-semibold text-white transition hover:bg-red-700 active:scale-[0.97]" onClick={() => run(() => data.orders.remove(o.id), "Pedido eliminado")}>Eliminar</button>
           </div>
         </Modal>
       )}
@@ -117,7 +112,7 @@ export default function AtencionPage() {
   return (
     <Shell allow={["attendance"]}>
       {pendingShop.length > 0 && (
-        <a href="/compras" className="block rounded-xl bg-amber-100 px-4 py-3 text-sm font-semibold text-amber-900">
+        <a href="/compras" className="block animate-rise rounded-xl bg-amber-100 px-4 py-3 text-sm font-semibold text-amber-900 transition hover:bg-amber-200 active:scale-[0.99]">
           🛒 {pendingShop.length} faltante{pendingShop.length > 1 ? "s" : ""} por comprar
           {pendingShop.some((i) => i.urgency === "urgent") && " (hay urgentes)"}
         </a>
@@ -126,11 +121,11 @@ export default function AtencionPage() {
         <h1 className="text-xl font-extrabold">Pedidos</h1>
         <button className={btnPrimary} onClick={() => setForm({})}><Plus size={18} /> Nuevo</button>
       </div>
-      <div role="tablist" className="flex gap-1 rounded-xl bg-neutral-200 p-1">
+      <div role="tablist" className="flex gap-1 rounded-2xl bg-neutral-200/80 p-1 shadow-inner">
         {TABS.map((t) => (
           <button key={t.id} role="tab" aria-selected={tab === t.id} onClick={() => setTab(t.id)}
-            className={`flex-1 whitespace-nowrap rounded-lg px-1 py-2 text-[13px] font-semibold ${tab === t.id ? "bg-white shadow" : "text-neutral-600"}`}>
-            {t.label} <span className="text-xs text-neutral-500">{count(t.id)}</span>
+            className={`flex-1 whitespace-nowrap rounded-xl px-1 py-2 text-[13px] font-semibold transition-all active:scale-95 ${tab === t.id ? "bg-white text-pink-700 shadow" : "text-neutral-600 hover:text-neutral-900"}`}>
+            {t.label} <span className={`ml-0.5 rounded-full px-1.5 text-xs ${tab === t.id ? "bg-pink-100 text-pink-700" : "text-neutral-500"}`}>{count(t.id)}</span>
           </button>
         ))}
       </div>

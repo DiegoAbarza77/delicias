@@ -53,20 +53,20 @@ export default function Home() {
   }
 
   return (
-    <main className="mx-auto flex min-h-dvh max-w-md flex-col justify-center gap-6 p-6">
+    <main className="mx-auto flex min-h-dvh max-w-md animate-rise flex-col justify-center gap-6 p-6">
       <div className="text-center">
-        <CakeSlice className="mx-auto text-pink-600" size={48} />
+        <span className="mx-auto grid size-20 place-items-center rounded-3xl bg-gradient-to-br from-pink-500 to-rose-600 text-white shadow-lg shadow-pink-500/30"><CakeSlice size={44} /></span>
         <h1 className="mt-2 text-3xl font-extrabold text-pink-700">Delicias PiliPili</h1>
         <p className="text-neutral-600">Pedidos y cocina, en sincronía.</p>
       </div>
 
-      <section className="space-y-3 rounded-2xl border bg-white p-4" aria-label="Modo Negocio">
+      <section className="space-y-3 rounded-2xl border border-pink-100 bg-white p-5 shadow-sm" aria-label="Modo Negocio">
         <h2 className="flex items-center gap-2 font-bold"><Lock size={18} /> Modo Negocio</h2>
         <form onSubmit={login} className="space-y-3">
           <div role="radiogroup" aria-label="Rol" className="grid grid-cols-2 gap-1 rounded-xl bg-neutral-200 p-1">
             {(["attendance", "chef"] as const).map((r) => (
               <button type="button" key={r} role="radio" aria-checked={loginRole === r} onClick={() => setLoginRole(r)}
-                className={`rounded-lg py-2 text-sm font-semibold ${loginRole === r ? "bg-white shadow" : "text-neutral-600"}`}>
+                className={`rounded-lg py-2 text-sm font-semibold transition-all active:scale-95 ${loginRole === r ? "bg-white text-pink-700 shadow" : "text-neutral-600"}`}>
                 {r === "chef" ? "Cocina" : "Atención"}
               </button>
             ))}
@@ -81,13 +81,13 @@ export default function Home() {
         </form>
       </section>
 
-      <section className="space-y-3 rounded-2xl border bg-white p-4">
+      <section className="space-y-3 rounded-2xl border border-pink-100 bg-white p-5 shadow-sm">
         <h2 className="font-bold">Probar Modo Demo</h2>
         <p className="text-sm text-neutral-600">Datos de ejemplo guardados solo en este navegador. No toca datos reales.</p>
-        <button onClick={() => enterDemo("attendance")} className="flex w-full items-center gap-3 rounded-xl bg-pink-600 p-4 text-left font-semibold text-white active:bg-pink-700">
+        <button onClick={() => enterDemo("attendance")} className="flex w-full items-center gap-3 rounded-xl bg-gradient-to-b from-pink-500 to-pink-600 p-4 text-left font-semibold text-white shadow-sm transition hover:brightness-105 active:scale-[0.98]">
           <ClipboardList /> Entrar como Atención
         </button>
-        <button onClick={() => enterDemo("chef")} className="flex w-full items-center gap-3 rounded-xl bg-neutral-900 p-4 text-left font-semibold text-white active:bg-neutral-700">
+        <button onClick={() => enterDemo("chef")} className="flex w-full items-center gap-3 rounded-xl bg-neutral-900 p-4 text-left font-semibold text-white shadow-sm transition hover:bg-neutral-800 active:scale-[0.98]">
           <ChefHat /> Entrar como Cocina
         </button>
       </section>

@@ -4,7 +4,7 @@ import { useState } from "react";
 import { OrderNotes } from "@/components/OrderNotes";
 import { Shell } from "@/components/Shell";
 import { ShoppingModal } from "@/components/ShoppingModal";
-import { Empty, ImageThumb, btnGhost, btnPrimary, run } from "@/components/ui";
+import { Empty, ImageThumb, StatusBadge, StatusProgress, btnGhost, btnPrimary, run } from "@/components/ui";
 import { data, useData } from "@/lib/data";
 import { NEXT_STATUS, STATUS_LABEL, bucketOf, byDelivery } from "@/lib/domain";
 import { fmtDateTime } from "@/lib/format";
@@ -16,11 +16,12 @@ function KitchenCard({ o }: { o: Order }) {
   const { notes } = useData();
   const next = NEXT_STATUS[o.status];
   return (
-    <article className={`space-y-3 rounded-2xl border-2 bg-white p-4 ${o.modified_since_chef_seen ? "border-amber-400" : "border-transparent shadow-sm"}`}>
+    <article className={`animate-rise space-y-3 rounded-2xl border-2 bg-white p-4 transition-shadow hover:shadow-md ${o.modified_since_chef_seen ? "border-amber-400 shadow-md shadow-amber-200/60" : "border-transparent shadow-sm"}`}>
+      <StatusProgress status={o.status} />
       {o.modified_since_chef_seen && (
         <div className="flex items-center justify-between gap-2 rounded-xl bg-amber-100 px-3 py-2 text-amber-900">
           <span className="font-bold">⚠ Pedido modificado — revisar</span>
-          <button className="rounded-lg bg-amber-500 px-3 py-1.5 text-sm font-bold text-white" onClick={() => run(() => data.orders.acknowledgeModified(o.id))}>
+          <button className="rounded-lg bg-amber-500 px-3 py-1.5 text-sm font-bold text-white transition hover:bg-amber-600 active:scale-95" onClick={() => run(() => data.orders.acknowledgeModified(o.id))}>
             <Check size={14} className="mr-1 inline" />Entendido
           </button>
         </div>
@@ -30,7 +31,7 @@ function KitchenCard({ o }: { o: Order }) {
         <div className="min-w-0 flex-1">
           <div className="flex items-start justify-between gap-2">
             <h3 className="text-lg font-extrabold leading-tight">{o.product_title}</h3>
-            <span className="shrink-0 rounded-full bg-pink-100 px-2.5 py-1 text-xs font-bold text-pink-800">{STATUS_LABEL[o.status]}</span>
+            <StatusBadge status={o.status} />
           </div>
           <p className="mt-1 text-base font-semibold text-neutral-700">🕒 {fmtDateTime(o.delivery_at)}</p>
           <p className="text-sm text-neutral-600">{o.customer_name}</p>
@@ -88,7 +89,7 @@ export default function CocinaPage() {
       {active.length === 0 && <Empty>No hay pedidos en producción 🎉</Empty>}
       {groups.map((g) => g.list.length > 0 && (
         <section key={g.title} className="space-y-3">
-          <h2 className="text-sm font-bold uppercase tracking-wide text-neutral-500">{g.title} ({g.list.length})</h2>
+          <h2 className="flex items-center gap-2 text-sm font-bold uppercase tracking-wide text-neutral-500">{g.title} ({g.list.length})<span className="h-px flex-1 bg-pink-100" /></h2>
           {g.list.map((o) => <KitchenCard key={o.id} o={o} />)}
         </section>
       ))}
