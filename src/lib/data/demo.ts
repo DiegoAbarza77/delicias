@@ -2,6 +2,7 @@ import { catalogSchema, expenseSchema, noteSchema, orderSchema, shoppingSchema }
 import type { DataState, Order, OrderInput } from "../types";
 import type { DataSource } from "./contracts";
 import { createSeed } from "./seed";
+import { makeUid } from "../uid";
 
 // Modo Demo: todo vive en localStorage de ESTE navegador. Nunca toca Supabase.
 const KEY = "pp_demo_data_v2";
@@ -42,7 +43,7 @@ function commit(next: DataState) {
 }
 
 const now = () => new Date().toISOString();
-const uid = () => crypto.randomUUID();
+const uid = () => makeUid();
 const patchOrder = (id: string, fn: (o: Order) => Order): Order[] =>
   state.orders.map((o) => (o.id === id ? { ...fn(o), updated_at: now() } : o));
 

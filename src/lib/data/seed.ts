@@ -1,6 +1,7 @@
+import { makeUid } from "../uid";
 import type { DataState } from "../types";
 
-const uid = () => crypto.randomUUID();
+const uid = () => makeUid();
 
 function at(dayOffset: number, hour: number, minute = 0): string {
   const d = new Date();
