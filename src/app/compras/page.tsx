@@ -23,13 +23,13 @@ export default function ComprasPage() {
   return (
     <Shell allow={["attendance", "chef"]}>
       <div className="flex items-center justify-between">
-        <h1 className="text-xl font-extrabold">Lista de compras</h1>
+        <h1 className="text-2xl font-extrabold text-brand-800">Lista de compras</h1>
         <button className={btnPrimary} onClick={() => setAdd(true)}><Plus size={18} /> Agregar</button>
       </div>
       {pending.length === 0 ? <Empty>Nada pendiente por comprar.</Empty> : (
         <ul className="space-y-2">
           {pending.map((i) => (
-            <li key={i.id} className="flex items-center gap-3 rounded-xl border bg-white p-3">
+            <li key={i.id} className="flex animate-rise items-center gap-3 rounded-2xl border border-brand-100 bg-white p-3.5 shadow-sm shadow-brand-900/5">
               <div className="min-w-0 flex-1">
                 <p className="font-semibold">{i.item_name} <span className="font-normal text-neutral-600">· {i.quantity}</span></p>
                 <p className="text-xs">
@@ -38,7 +38,7 @@ export default function ComprasPage() {
                 </p>
               </div>
               {isAtt && <button className={btnGhost} onClick={() => { setBuying(i); setCost(""); }}>Comprado</button>}
-              <button aria-label="Quitar" className="p-2 text-neutral-500" onClick={() => run(() => data.shopping.remove(i.id))}><Trash2 size={18} /></button>
+              <button aria-label="Quitar" className="rounded-full p-2 text-neutral-500 transition hover:bg-red-50 hover:text-red-600 active:scale-90" onClick={() => run(() => data.shopping.remove(i.id))}><Trash2 size={18} /></button>
             </li>
           ))}
         </ul>

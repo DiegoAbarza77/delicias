@@ -21,10 +21,10 @@ export default function CuentasPage() {
 
   return (
     <Shell allow={["attendance"]}>
-      <h1 className="text-xl font-extrabold">Mis cuentas</h1>
+      <h1 className="text-2xl font-extrabold text-brand-800">Mis cuentas</h1>
       <div className="grid grid-cols-2 gap-3">
         {tiles.map((t) => (
-          <div key={t.label} className={`animate-rise rounded-2xl border p-4 shadow-sm ${t.bg}`}>
+          <div key={t.label} className={`animate-rise rounded-3xl border border-white p-4 shadow-sm shadow-brand-900/5 ${t.bg}`}>
             <t.icon size={18} className={`mb-1 ${t.tone}`} aria-hidden="true" />
             <p className="text-xs text-neutral-600">{t.label}</p>
             <p className={`text-xl font-extrabold ${t.tone}`}>{money(t.value)}</p>
@@ -44,7 +44,7 @@ export default function CuentasPage() {
 
       <ul className="space-y-1">
         {[...s.expenses].reverse().map((e) => (
-          <li key={e.id} className="flex items-center justify-between rounded-xl border bg-white px-3 py-2 text-sm transition-colors hover:bg-pink-50/50">
+          <li key={e.id} className="flex items-center justify-between rounded-xl border bg-white px-3 py-2 text-sm transition-colors hover:bg-brand-50/50">
             <span>{e.expense_date} · {e.description}</span>
             <span className="flex items-center gap-2 font-semibold">{money(e.amount)}
               <button aria-label="Quitar gasto" className="rounded-full p-1 text-neutral-500 transition hover:bg-red-50 hover:text-red-600 active:scale-90" onClick={() => run(() => data.expenses.remove(e.id))}><Trash2 size={16} /></button>

@@ -1,7 +1,19 @@
 @import "tailwindcss";
 
 @theme {
-  --color-cream: #fff8f5;
+  /* Paleta: crema cálida, café espresso (marca) y ámbar (precios y acentos) */
+  --color-cream: #fbf7f2;
+  --color-brand-50: #faf5ef;
+  --color-brand-100: #f1e6d9;
+  --color-brand-200: #e3cdb4;
+  --color-brand-300: #cfa982;
+  --color-brand-400: #b2825a;
+  --color-brand-500: #7d5238;
+  --color-brand-600: #5e3b28;
+  --color-brand-700: #4a2e1f;
+  --color-brand-800: #36211a;
+  --color-brand-900: #241610;
+  --font-sans: ui-sans-serif, system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
   --animate-fade-in: fade-in 0.2s ease-out both;
   --animate-rise: rise 0.28s cubic-bezier(0.16, 1, 0.3, 1) both;
   --animate-toast: toast-in 0.3s cubic-bezier(0.16, 1, 0.3, 1) both;
@@ -13,9 +25,9 @@
 }
 
 html { -webkit-tap-highlight-color: transparent; }
-body { background: linear-gradient(180deg, #fff1f2 0, var(--color-cream) 220px) no-repeat, var(--color-cream); background-attachment: fixed; }
+body { background: linear-gradient(180deg, #f3e7d8 0, var(--color-cream) 260px) no-repeat, var(--color-cream); background-attachment: fixed; }
 button, a { touch-action: manipulation; }
-:focus-visible { outline: 2px solid #db2777; outline-offset: 2px; }
+:focus-visible { outline: 2px solid var(--color-brand-500); outline-offset: 2px; }
 input:focus-visible, textarea:focus-visible, select:focus-visible { outline: none; }
 
 @media (prefers-reduced-motion: reduce) {

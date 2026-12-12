@@ -1,5 +1,5 @@
 "use client";
-import { AlertTriangle, Download, Pencil, Plus, Send, Trash2, Truck, Store } from "lucide-react";
+import { AlertTriangle, Banknote, CalendarClock, Download, PackageCheck, Pencil, Plus, Search, Send, Store, Trash2, Truck, X, type LucideIcon } from "lucide-react";
 import { useState } from "react";
 import { OrderForm } from "@/components/OrderForm";
 import { OrderNotes } from "@/components/OrderNotes";
@@ -28,7 +28,11 @@ function OrderCard({ o, onEdit }: { o: Order; onEdit: () => void }) {
   const readyLink = wa(readyMsg(o));
 
   return (
-    <article className={`animate-rise space-y-3 rounded-2xl border border-l-4 bg-white p-4 shadow-sm transition-shadow hover:shadow-md ${o.status === "ready" ? "border-l-emerald-500" : o.status === "delivered" ? "border-l-neutral-300" : "border-l-pink-400"}`}>
+    <article className={`animate-rise space-y-3 rounded-3xl border border-brand-100 bg-white p-4 shadow-sm shadow-brand-900/5 transition-shadow hover:shadow-lg hover:shadow-brand-900/10 ${o.status === "ready" ? "ring-2 ring-emerald-300/70" : ""}`}>
+      <div className="flex items-center justify-between gap-2">
+        <span className="rounded-lg bg-brand-50 px-2 py-0.5 font-mono text-xs font-bold tracking-wide text-brand-600">#{o.id.slice(0, 6).toUpperCase()}</span>
+        <StatusBadge status={o.status} />
+      </div>
       <StatusProgress status={o.status} />
       {unread > 0 && (
         <div className="flex items-center gap-2 rounded-xl bg-amber-100 px-3 py-2 text-sm font-semibold text-amber-900">
@@ -39,8 +43,7 @@ function OrderCard({ o, onEdit }: { o: Order; onEdit: () => void }) {
         {o.reference_image_url && <ImageThumb src={o.reference_image_url} alt="Foto de referencia" />}
         <div className="min-w-0 flex-1">
           <div className="flex items-start justify-between gap-2">
-            <h3 className="font-bold leading-tight">{o.product_title}</h3>
-            <StatusBadge status={o.status} />
+            <h3 className="text-base font-bold leading-tight text-brand-800">{o.product_title}</h3>
           </div>
           <p className="text-sm text-neutral-700">{o.customer_name} · {o.customer_phone}</p>
           <p className="flex items-center gap-1 text-sm text-neutral-700">
@@ -56,9 +59,9 @@ function OrderCard({ o, onEdit }: { o: Order; onEdit: () => void }) {
         {o.allergies_notes && <p className="font-semibold text-red-700">⚠ {o.allergies_notes}</p>}
         {o.observations && <p className="mt-1 whitespace-pre-line text-neutral-600"><span className="font-semibold">Observaciones:</span> {o.observations}</p>}
       </div>
-      <div className="flex items-center justify-between rounded-xl bg-gradient-to-r from-neutral-50 to-pink-50 px-3 py-2 text-sm">
+      <div className="flex items-center justify-between rounded-2xl bg-brand-50 px-3 py-2.5 text-sm">
         <span>Total {money(o.total_price + o.delivery_fee)} · Seña {money(o.deposit_paid)}</span>
-        <strong className={balanceOf(o) > 0 ? "text-pink-700" : "text-emerald-700"}>Saldo {money(balanceOf(o))}</strong>
+        <strong className={`text-base ${balanceOf(o) > 0 ? "text-amber-700" : "text-emerald-700"}`}>Saldo {money(balanceOf(o))}</strong>
       </div>
 
       {o.finished_image_url && (
@@ -96,15 +99,33 @@ function OrderCard({ o, onEdit }: { o: Order; onEdit: () => void }) {
   );
 }
 
+function Stat({ icon: Icon, label, value, tone }: { icon: LucideIcon; label: string; value: string; tone: string }) {
+  return (
+    <div className="rounded-2xl border border-brand-100 bg-white p-3 shadow-sm shadow-brand-900/5">
+      <span className={`mb-1.5 grid size-8 place-items-center rounded-xl ${tone}`}><Icon size={16} aria-hidden="true" /></span>
+      <p className="text-lg font-extrabold leading-tight text-brand-800">{value}</p>
+      <p className="text-[11px] leading-tight text-neutral-500">{label}</p>
+    </div>
+  );
+}
+
 export default function AtencionPage() {
   const s = useData();
   const [tab, setTab] = useState<Tab>("today");
   const [form, setForm] = useState<{ order?: Order } | null>(null);
+  const [q, setQ] = useState("");
 
   const visible = (b: Bucket) => (tab === "week" ? b === "week" || b === "later" : b === tab);
+  const needle = q.trim().toLowerCase();
+  const matches = (o: Order) => !needle || [o.customer_name, o.product_title, o.customer_phone, o.id.slice(0, 6)].some((t) => t.toLowerCase().includes(needle));
   const list = s.orders
     .filter((o) => (tab === "done" ? o.status === "delivered" : o.status !== "delivered" && visible(bucketOf(o.delivery_at))))
+    .filter(matches)
     .sort(tab === "done" ? (a, b) => byDelivery(b, a) : byDelivery);
+  const open = s.orders.filter((o) => o.status !== "delivered");
+  const todayCount = open.filter((o) => bucketOf(o.delivery_at) === "today").length;
+  const readyCount = open.filter((o) => o.status === "ready").length;
+  const toCollect = open.reduce((sum, o) => sum + balanceOf(o), 0);
   const count = (t: Tab) =>
     s.orders.filter((o) => (t === "done" ? o.status === "delivered" : o.status !== "delivered" && (t === "week" ? ["week", "later"] : [t]).includes(bucketOf(o.delivery_at)))).length;
   const pendingShop = s.shopping.filter((i) => i.status === "pending");
@@ -118,18 +139,29 @@ export default function AtencionPage() {
         </a>
       )}
       <div className="flex items-center justify-between">
-        <h1 className="text-xl font-extrabold">Pedidos</h1>
+        <h1 className="text-2xl font-extrabold text-brand-800">Pedidos</h1>
         <button className={btnPrimary} onClick={() => setForm({})}><Plus size={18} /> Nuevo</button>
       </div>
-      <div role="tablist" className="flex gap-1 rounded-2xl bg-neutral-200/80 p-1 shadow-inner">
+      <div className="grid grid-cols-3 gap-2.5">
+        <Stat icon={CalendarClock} label="Entregas de hoy" value={String(todayCount)} tone="bg-brand-100 text-brand-700" />
+        <Stat icon={PackageCheck} label="Listos para entregar" value={String(readyCount)} tone="bg-emerald-100 text-emerald-700" />
+        <Stat icon={Banknote} label="Saldo por cobrar" value={money(toCollect)} tone="bg-amber-100 text-amber-700" />
+      </div>
+      <div className="relative">
+        <Search size={18} className="pointer-events-none absolute left-3.5 top-1/2 -translate-y-1/2 text-neutral-400" aria-hidden="true" />
+        <input type="search" value={q} onChange={(e) => setQ(e.target.value)} placeholder="Buscar por cliente, producto o código…" aria-label="Buscar pedidos"
+          className="w-full rounded-2xl border border-brand-100 bg-white py-3 pl-10 pr-10 text-base shadow-sm transition placeholder:text-neutral-400 focus:border-brand-400 focus:outline-none focus:ring-4 focus:ring-brand-100 [&::-webkit-search-cancel-button]:hidden" />
+        {q && <button onClick={() => setQ("")} aria-label="Limpiar búsqueda" className="absolute right-2.5 top-1/2 -translate-y-1/2 rounded-full p-1.5 text-neutral-500 hover:bg-brand-50"><X size={16} /></button>}
+      </div>
+      <div role="tablist" className="grid grid-cols-4 gap-1.5">
         {TABS.map((t) => (
           <button key={t.id} role="tab" aria-selected={tab === t.id} onClick={() => setTab(t.id)}
-            className={`flex-1 whitespace-nowrap rounded-xl px-1 py-2 text-[13px] font-semibold transition-all active:scale-95 ${tab === t.id ? "bg-white text-pink-700 shadow" : "text-neutral-600 hover:text-neutral-900"}`}>
-            {t.label} <span className={`ml-0.5 rounded-full px-1.5 text-xs ${tab === t.id ? "bg-pink-100 text-pink-700" : "text-neutral-500"}`}>{count(t.id)}</span>
+            className={`whitespace-nowrap rounded-full border px-1 py-2 text-[13px] font-semibold transition-all active:scale-95 ${tab === t.id ? "border-brand-600 bg-brand-600 text-white shadow-md shadow-brand-700/25" : "border-brand-100 bg-white text-neutral-600 hover:border-brand-300"}`}>
+            {t.label} <span className={`ml-0.5 rounded-full px-1.5 text-[11px] ${tab === t.id ? "bg-white/20 text-white" : "bg-brand-50 text-brand-600"}`}>{count(t.id)}</span>
           </button>
         ))}
       </div>
-      {list.length === 0 ? <Empty>No hay pedidos en esta vista.</Empty> : list.map((o) => <OrderCard key={o.id} o={o} onEdit={() => setForm({ order: o })} />)}
+      {list.length === 0 ? <Empty>{needle ? "Ningún pedido coincide con la búsqueda." : "No hay pedidos en esta vista."}</Empty> : list.map((o) => <OrderCard key={o.id} o={o} onEdit={() => setForm({ order: o })} />)}
       {form && (
         <OrderForm
           order={form.order}

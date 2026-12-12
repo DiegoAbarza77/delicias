@@ -41,11 +41,11 @@ export function Toaster() {
   return (
     <>
       {busy && (
-        <div className="fixed inset-x-0 top-0 z-[70] h-1 overflow-hidden bg-pink-100" aria-hidden="true">
-          <div className="h-full w-1/3 animate-progress rounded-full bg-pink-600" />
+        <div className="fixed inset-x-0 top-0 z-[70] h-1 overflow-hidden bg-brand-100" aria-hidden="true">
+          <div className="h-full w-1/3 animate-progress rounded-full bg-brand-600" />
         </div>
       )}
-      <div className="pointer-events-none fixed inset-x-0 bottom-20 z-[60] flex flex-col items-center gap-2 px-4" role="status" aria-live="polite">
+      <div className="pointer-events-none fixed inset-x-0 bottom-28 z-[60] flex flex-col items-center gap-2 px-4" role="status" aria-live="polite">
         {list.map((t) => (
           <div key={t.id} className={`flex animate-toast items-center gap-2 rounded-2xl px-4 py-2.5 text-sm font-medium text-white shadow-xl ${t.kind === "ok" ? "bg-emerald-600" : "bg-red-600"}`}>
             {t.kind === "ok" ? <CheckCircle2 size={18} /> : <CircleAlert size={18} />}
@@ -96,9 +96,9 @@ export function ImageThumb({ src, alt, size = "h-24 w-24" }: { src: string; alt:
   );
 }
 
-export const inputCls = "w-full rounded-xl border border-neutral-300 bg-white px-3 py-2.5 text-base transition focus:border-pink-500 focus:outline-none focus:ring-4 focus:ring-pink-100";
-export const btnPrimary = "inline-flex items-center justify-center gap-2 rounded-xl bg-gradient-to-b from-pink-500 to-pink-600 px-4 py-2.5 font-semibold text-white shadow-sm shadow-pink-600/30 transition hover:shadow-md hover:shadow-pink-600/30 hover:brightness-105 active:scale-[0.97] active:brightness-95 disabled:pointer-events-none disabled:opacity-50";
-export const btnGhost = "inline-flex items-center justify-center gap-2 rounded-xl border border-neutral-300 bg-white px-4 py-2.5 font-medium shadow-sm transition hover:border-pink-300 hover:bg-pink-50 active:scale-[0.97] disabled:pointer-events-none disabled:opacity-50";
+export const inputCls = "w-full rounded-xl border border-neutral-300 bg-white px-3 py-2.5 text-base transition focus:border-brand-500 focus:outline-none focus:ring-4 focus:ring-brand-100";
+export const btnPrimary = "inline-flex items-center justify-center gap-2 rounded-xl bg-gradient-to-b from-brand-500 to-brand-700 px-4 py-2.5 font-semibold text-white shadow-sm shadow-brand-600/30 transition hover:shadow-md hover:shadow-brand-600/30 hover:brightness-105 active:scale-[0.97] active:brightness-95 disabled:pointer-events-none disabled:opacity-50";
+export const btnGhost = "inline-flex items-center justify-center gap-2 rounded-xl border border-neutral-300 bg-white px-4 py-2.5 font-medium shadow-sm transition hover:border-brand-300 hover:bg-brand-50 active:scale-[0.97] disabled:pointer-events-none disabled:opacity-50";
 
 export function Field({ label, children }: { label: string; children: ReactNode }) {
   return (
@@ -111,8 +111,8 @@ export function Field({ label, children }: { label: string; children: ReactNode 
 
 export function Empty({ children }: { children: ReactNode }) {
   return (
-    <div className="flex animate-fade-in flex-col items-center gap-2 rounded-2xl border border-dashed border-pink-200 bg-white/60 p-8 text-center text-neutral-500">
-      <Inbox size={28} className="text-pink-300" />
+    <div className="flex animate-fade-in flex-col items-center gap-2 rounded-2xl border border-dashed border-brand-200 bg-white/60 p-8 text-center text-neutral-500">
+      <Inbox size={28} className="text-brand-300" />
       <p>{children}</p>
     </div>
   );
@@ -141,7 +141,7 @@ export function StatusProgress({ status }: { status: OrderStatus }) {
   return (
     <div className="flex gap-1" aria-hidden="true">
       {STEPS.map((s, i) => (
-        <span key={s} className={`h-1.5 flex-1 rounded-full transition-colors duration-500 ${i <= at ? (status === "ready" || status === "delivered" ? "bg-emerald-500" : "bg-pink-500") : "bg-neutral-200"}`} />
+        <span key={s} className={`h-1.5 flex-1 rounded-full transition-colors duration-500 ${i <= at ? (status === "ready" || status === "delivered" ? "bg-emerald-500" : "bg-amber-500") : "bg-neutral-200"}`} />
       ))}
     </div>
   );

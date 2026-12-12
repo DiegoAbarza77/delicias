@@ -141,7 +141,7 @@ export function OrderForm({ order, catalog, onClose, onSaved }: { order?: Order;
           <Field label="Precio total"><input className={inputCls} inputMode="numeric" value={f.total_price} onChange={(e) => set("total_price", e.target.value)} /></Field>
           <Field label="Seña pagada"><input className={inputCls} inputMode="numeric" value={f.deposit_paid} onChange={(e) => set("deposit_paid", e.target.value)} /></Field>
         </div>
-        <p className="rounded-xl bg-pink-50 p-3 text-sm font-semibold text-pink-800">Saldo a cobrar: {money(balance)}</p>
+        <p className="rounded-xl bg-brand-50 p-3 text-sm font-semibold text-brand-800">Saldo a cobrar: {money(balance)}</p>
         <button disabled={busy} className={`${btnPrimary} w-full`}>{order ? "Guardar cambios" : "Crear pedido"}</button>
       </form>
     </Modal>
