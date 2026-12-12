@@ -53,7 +53,7 @@ Fuera de alcance (no se guarda): tarjetas, datos bancarios, contraseñas de pers
 - [ ] Protección de la rama principal, alertas de dependencias y escaneo de secretos en GitHub — **pendiente (no hay repo)**
 - [x] Herramienta de respaldo y restauración (`pnpm backup`, `scripts/restore-supabase.mjs`) con verificación de integridad y pruebas automáticas
 - [ ] Restauración probada **en un proyecto de Supabase de prueba** y respaldos programados/cifrados — **pendiente (depende de ti)**
-- [ ] Aviso de privacidad y retención de datos — **pendiente (depende de ti)**
+- [ ] Aviso de privacidad y retención de datos — **borrador en `docs/AVISO_PRIVACIDAD.md`; faltan tus datos, los plazos y la revisión legal**
 - [ ] Prueba en celular físico (cámara, WhatsApp) — **pendiente**
 
 ## 4. Riesgos residuales (no resueltos)
