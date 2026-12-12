@@ -6,6 +6,7 @@ export const metadata: Metadata = {
   title: "Delicias PiliPili",
   description: "Pedidos y producción de la pastelería",
   robots: { index: false, follow: false },
+  appleWebApp: { capable: true, title: "PiliPili", statusBarStyle: "default" },
 };
 export const viewport: Viewport = { width: "device-width", initialScale: 1, themeColor: "#5e3b28" };
 
