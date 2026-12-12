@@ -46,10 +46,13 @@ Fuera de alcance (no se guarda): tarjetas, datos bancarios, contraseñas de pers
 - [x] RLS sin políticas; permisos solo a `service_role`; buckets privados con URL firmadas
 - [x] Dinero en enteros; cálculos en el servidor
 - [x] Falla cerrado si falta configuración; no arranca con `memory` en Vercel
-- [x] Pruebas: 92 unitarias, 54 de navegador, verificación contra Supabase real (46)
-- [ ] Escáner de secretos (Gitleaks) y análisis estático (Semgrep/CodeQL) — **pendiente**
+- [x] Pruebas: 101 unitarias, 54 de navegador, verificación contra Supabase real (46)
+- [x] Análisis estático local: ESLint (`pnpm lint`) con reglas de Next/React/TypeScript y `eslint-plugin-security`; 0 errores, 0 avisos
+- [x] Revisión manual de secretos en el repositorio y el historial (sin llaves; `.env.local` ignorado); `pnpm audit` sin vulnerabilidades
+- [ ] Escáner automático de secretos (Gitleaks/GitHub) y CodeQL — **pendiente (necesita el repositorio en GitHub)**
 - [ ] Protección de la rama principal, alertas de dependencias y escaneo de secretos en GitHub — **pendiente (no hay repo)**
-- [ ] Respaldo de Supabase con restauración probada — **pendiente (depende de ti)**
+- [x] Herramienta de respaldo y restauración (`pnpm backup`, `scripts/restore-supabase.mjs`) con verificación de integridad y pruebas automáticas
+- [ ] Restauración probada **en un proyecto de Supabase de prueba** y respaldos programados/cifrados — **pendiente (depende de ti)**
 - [ ] Aviso de privacidad y retención de datos — **pendiente (depende de ti)**
 - [ ] Prueba en celular físico (cámara, WhatsApp) — **pendiente**
 

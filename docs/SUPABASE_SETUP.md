@@ -39,7 +39,13 @@ No hace falta activar nada más. Si falla, la consulta periódica cubre la sincr
 
 ## Pendiente conocido
 - Retención de datos personales y fotos de clientes: sin definir (ver `Important.md`).
-- Respaldos: usar los de Supabase y **probar una restauración** antes del lanzamiento.
+- Respaldos: además de los de Supabase, hay una copia propia (datos + fotos, con hashes SHA-256):
+  - Respaldar: `pnpm backup` → crea `backups/<fecha>/` (ignorada por Git). **Contiene datos personales de clientes: guárdala cifrada y fuera del repositorio.**
+  - Verificar: `node scripts/backup-supabase.mjs --verify backups/<fecha>`
+  - Restaurar (primero en un proyecto de PRUEBA con las migraciones 0001–0003 ya ejecutadas, con su propio `.env.restore`):
+    `node --env-file=.env.restore scripts/restore-supabase.mjs --from backups/<fecha>` (simulacro) y luego con `--yes`.
+    Se niega a escribir si el destino ya tiene datos y comprueba al final que los conteos coinciden.
+  - No se respaldan sesiones ni intentos de PIN (los dispositivos vuelven a iniciar sesión). Las migraciones se versionan en `supabase/migrations`.
 
 ## Verificación automática
 Con el `.env.local` completo y las dos migraciones ejecutadas:

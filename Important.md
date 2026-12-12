@@ -31,7 +31,7 @@ Completar cuando se conozca:
 - Alcance de exposición: ☑ personal/local (hoy). Pasará a público en internet con datos reales de clientes
   (nombres, teléfonos, fotos) al desplegar; por eso el PIN necesita límite de intentos y sesión en servidor.
 - Plataforma: web mobile-first (se usa como app en celular y tablet)
-- Repositorio: carpeta local `D:\DeliciasPiliPili`; sin Git ni GitHub todavía (pendiente de decidir). Los
+- Repositorio: carpeta local `D:\DeliciasPiliPili`; Git local; GitHub pendiente de decidir. Los
   commits solo se hacen cuando la persona los pide, cada uno con su aprobación
 - Lenguajes y tecnologías: TypeScript, Next.js (App Router) + React, Tailwind CSS, Lucide y zod; gestor de
   paquetes pnpm (solo pnpm). Previstos: Supabase (PostgreSQL, Storage, Realtime) y Vercel
@@ -41,7 +41,7 @@ Completar cuando se conozca:
   autorización
 - Restricciones importantes: dinero siempre en enteros; el servidor decide y el cliente solo muestra; fotos
   comprimidas en el navegador; la base real nunca se usa en pruebas; no desplegar sin autorización expresa
-- Prioridad actual: Fase 3 preparada en local (CSP con nonce, HSTS, guía de despliegue y lista de seguridad) y verificada también contra Supabase real. NO se ha desplegado ni existe repositorio todavía. Falta: decidir Git/GitHub, escaneo de secretos y análisis estático, respaldo con restauración probada, aviso de privacidad, prueba en celular físico y la autorización expresa para publicar (docs/DEPLOY_VERCEL.md)
+- Prioridad actual: Fase 3 preparada en local (CSP con nonce, HSTS, guía de despliegue y lista de seguridad) y verificada también contra Supabase real. NO se ha desplegado ni existe repositorio todavía. Hecho: análisis estático (ESLint + security) y herramienta de respaldo/restauración con pruebas. Falta: decidir GitHub (escáner de secretos y CodeQL allí), restauración probada en un proyecto de prueba de Supabase, aviso de privacidad, prueba en celular físico y la autorización expresa para publicar (docs/DEPLOY_VERCEL.md)
 - Criterio de éxito: Atención crea un pedido con foto en menos de 30 s; Cocina lo ve sin precios y con aviso
   si se modifica; el chef cambia estados, sube la foto final y reporta faltantes; Atención avisa por
   WhatsApp y ve saldos y cuentas correctos; en Modo Negocio nadie sin PIN accede a nada y Cocina no puede

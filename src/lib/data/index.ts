@@ -71,5 +71,7 @@ export async function signOut() {
   } else {
     setDemoRole(null);
   }
+  // Recarga completa a propósito: limpia todo el estado en memoria al cerrar sesión.
+  // eslint-disable-next-line @next/next/no-location-assign-relative-destination
   window.location.assign("/");
 }

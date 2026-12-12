@@ -5,7 +5,6 @@ import type {
   OrderInput,
   OrderStatus,
   Role,
-  ShoppingItem,
   Urgency,
 } from "../types";
 
