@@ -153,11 +153,11 @@ export default function AtencionPage() {
           className="w-full rounded-2xl border border-brand-100 bg-white py-3 pl-10 pr-10 text-base shadow-sm transition placeholder:text-neutral-400 focus:border-brand-400 focus:outline-none focus:ring-4 focus:ring-brand-100 [&::-webkit-search-cancel-button]:hidden" />
         {q && <button onClick={() => setQ("")} aria-label="Limpiar búsqueda" className="absolute right-2.5 top-1/2 -translate-y-1/2 rounded-full p-1.5 text-neutral-500 hover:bg-brand-50"><X size={16} /></button>}
       </div>
-      <div role="tablist" className="grid grid-cols-4 gap-1.5">
+      <div role="tablist" className="-mx-4 flex gap-1.5 overflow-x-auto px-4 pb-1 [scrollbar-width:none] [&::-webkit-scrollbar]:hidden">
         {TABS.map((t) => (
           <button key={t.id} role="tab" aria-selected={tab === t.id} onClick={() => setTab(t.id)}
-            className={`whitespace-nowrap rounded-full border px-1 py-2 text-[13px] font-semibold transition-all active:scale-95 ${tab === t.id ? "border-brand-600 bg-brand-600 text-white shadow-md shadow-brand-700/25" : "border-brand-100 bg-white text-neutral-600 hover:border-brand-300"}`}>
-            {t.label} <span className={`ml-0.5 rounded-full px-1.5 text-[11px] ${tab === t.id ? "bg-white/20 text-white" : "bg-brand-50 text-brand-600"}`}>{count(t.id)}</span>
+            className={`flex-1 shrink-0 whitespace-nowrap rounded-full border px-2 py-2 text-[13px] font-semibold transition-all active:scale-95 ${tab === t.id ? "border-brand-600 bg-brand-600 text-white shadow-md shadow-brand-700/25" : "border-brand-100 bg-white text-neutral-600 hover:border-brand-300"}`}>
+            {t.label} <span className={`ml-1 rounded-full px-1.5 text-[11px] ${tab === t.id ? "bg-white/20 text-white" : "bg-brand-50 text-brand-600"}`}>{count(t.id)}</span>
           </button>
         ))}
       </div>
